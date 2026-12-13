@@ -27,6 +27,19 @@ services:
       retries: 20
       start_period: 60s
 
+  cassandra-init:
+    image: cassandra:5.0
+    depends_on:
+      cassandra:
+        condition: service_healthy
+    restart: "no"
+    entrypoint:
+      - cqlsh
+      - cassandra
+      - -e
+      - >-
+        CREATE KEYSPACE IF NOT EXISTS cql_pratice WITH replication = {'class':'SimpleStrategy','replication_factor':1};
+        CREATE TABLE IF NOT EXISTS cql_pratice.events (id uuid PRIMARY KEY, venue text, artistid text, name text, description text, seats list<text>) WITH cdc = true;
   kafka:
     image: apache/kafka:4.1.2
     container_name: kafka
