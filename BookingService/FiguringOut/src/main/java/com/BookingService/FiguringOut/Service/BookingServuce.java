@@ -13,19 +13,29 @@ import com.BookingService.FiguringOut.model.ReservationResponse;
 public class BookingServuce {
     public EventServiceClient eventServiceClient;
 
-    public BookingServuce(EventServiceClient eventServiceClient) {
-        this.eventServiceClient = eventServiceClient;
+    public CacheManager cacheManager;
 
+    public BookingServuce(EventServiceClient eventServiceClient, CacheManager cacheManager) {
+        this.eventServiceClient = eventServiceClient;
+        this.cacheManager = cacheManager;
     }
 
     @Cacheable(value = "reservationCache", key = "#Booking") // need to add TTL as 10 mins
     public ReservationResponse getBookingResponse(UUID eventId, List<String> requestedSeats) {
-        ReservationResponse reservationResponse = eventServiceClient.ReserveEvent(eventId, requestedSeats);
-        return reservationResponse;
 
-        // check if the vent id and the seats in cache if yes return cant book this seat
-        // else go further
+        Cache cache = cacheManager.getCache("reservationCache");
+        if (cache != null && cache.get(eventId.toString()) != null) {
+            // If the event ID is already in the cache, return a response indicating that
+            // the seats are unavailable
+            throw new SeatsUnavailableException("Seats are unavailable for event ID: " + eventId);
+
+            ReservationResponse reservationResponse = eventServiceClient.ReserveEvent(eventId, requestedSeats);
+            return reservationResponse;
+
+            // check if the vent id and the seats in cache if yes return cant book this seat
+            // else go further
+
+        }
 
     }
-
 }
