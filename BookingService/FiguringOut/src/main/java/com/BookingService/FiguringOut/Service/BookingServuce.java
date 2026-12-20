@@ -27,15 +27,17 @@ public class BookingServuce {
         if (cache != null && cache.get(eventId.toString()) != null) {
             // If the event ID is already in the cache, return a response indicating that
             // the seats are unavailable
-            throw new SeatsUnavailableException("Seats are unavailable for event ID: " + eventId);
-
-            ReservationResponse reservationResponse = eventServiceClient.ReserveEvent(eventId, requestedSeats);
-            return reservationResponse;
-
-            // check if the vent id and the seats in cache if yes return cant book this seat
-            // else go further
+            throw new SeatsUnavailableException(eventId);
 
         }
+        
+
+
+        // it returns the seats available for the requested event and reserves them if they are available
+        //if it is not in cache
+        ReservationResponse reservationResponse = eventServiceClient.ReserveEvent(eventId, requestedSeats);
+        return reservationResponse;
 
     }
+
 }

@@ -1,14 +1,14 @@
 package main.java.com.BookingService.FiguringOut.Exception;
 
-@GlobalExceptionHandler
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+@RestControllerAdvice
 public class GlobleException {
 
-    class SeatsUnavailableException extends RuntimeException {
-
-        public SeatsUnavailableException(String message) {
-            super(message);
-        }
-
+    @ExceptionHandler(SeatsUnavailableException.class)
+    public ResponseEntity<ApiError> handleSeatsUnavailable(SeatsUnavailableException exception) {
+        return error(HttpStatus.CONFLICT, exception.getMessage());
     }
 
 }
