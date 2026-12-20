@@ -22,6 +22,10 @@ public class BookingServuce {
     public ReservationResponse getBookingResponse(UUID eventId, List<String> requestedSeats) {
         ReservationResponse reservationResponse = eventServiceClient.ReserveEvent(eventId, requestedSeats);
         return reservationResponse;
+
+        // check if the vent id and the seats in cache if yes return cant book this seat
+        // else go further
+
     }
 
 }

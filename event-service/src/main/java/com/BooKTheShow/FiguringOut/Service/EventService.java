@@ -1,6 +1,6 @@
 package com.BooKTheShow.FiguringOut.Service;
 
-import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.UUID;
 
@@ -54,12 +54,6 @@ public class EventService {
         existingEvent.setSeats(updatedEvent.getSeats());
         existingEvent.setLocation(updatedEvent.getLocation());
         existingEvent.setEventDate(updatedEvent.getEventDate());
-        existingEvent.setShowTime(updatedEvent.getShowTime());
-        existingEvent.setCategory(updatedEvent.getCategory());
-        existingEvent.setPrice(updatedEvent.getPrice());
-        existingEvent.setPosterUrl(updatedEvent.getPosterUrl());
-        existingEvent.setFormatTag(updatedEvent.getFormatTag());
-        existingEvent.setPosterTheme(updatedEvent.getPosterTheme());
 
         return repository.save(existingEvent);
     }
@@ -77,34 +71,37 @@ public class EventService {
     public ReservationResponse reserveEvent(UUID id, List<String> requestedSeats) {
 
         Event event = getEventById(id);
+        ReservationResponse response = new ReservationResponse();
+        HashMap<String, Boolean> seatsMap = event.getSeats();
 
-        List<String> availableSeats = event.getSeats() == null
-                ? new ArrayList<>()
-                : new ArrayList<>(event.getSeats());
+        for (String requestedSeat : requestedSeats) {
 
-        List<String> unavailableSeats = requestedSeats.stream()
-                .filter(seat -> !availableSeats.contains(seat))
-                .toList();
+            if (!seatsMap.containsKey(requestedSeat) ||
+                    !seatsMap.get(requestedSeat)) {
 
-        if (!unavailableSeats.isEmpty()) {
-            throw new SeatsUnavailableException(unavailableSeats);
+                throw new SeatsUnavailableException(requestedSeats);
+            }
+
+            else if (seatsMap.containsKey(requestedSeat) && seatsMap.get(requestedSeat)) {
+
+                response.setEventId(event.getId());
+                response.setEventName(event.getName());
+                response.setVenue(event.getVenue());
+                response.setArtistId(event.getArtistId());
+                response.setReservedSeats(requestedSeats);
+                return response;
+            }
+        }
+        for (String availableSeat : seatsMap.keySet()) {
+
+            if (seatsMap.get(availableSeat)) {
+
+                response.setAvailableSeats(List.of(availableSeat));
+            }
         }
 
-        availableSeats.removeAll(requestedSeats);
-
-        event.setSeats(availableSeats);
-
-        repository.save(event);
-
-        ReservationResponse response = new ReservationResponse();
-
-        response.setEventId(event.getId());
-        response.setEventName(event.getName());
-        response.setVenue(event.getVenue());
-        response.setArtistId(event.getArtistId());
-        response.setReservedSeats(requestedSeats);
-        response.setAvailableSeats(availableSeats);
-
         return response;
+
     }
+
 }

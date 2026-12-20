@@ -24,5 +24,5 @@ public class Controller {
             @RequestParam List<String> requestedSeats) {
         return bookingService.getBookingResponse(eventId, requestedSeats);
     }
-    // just retun the booking success or not
+
 }
