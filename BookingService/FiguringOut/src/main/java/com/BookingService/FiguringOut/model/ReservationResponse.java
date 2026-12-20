@@ -1,7 +1,7 @@
-package com.BooKTheShow.FiguringOut.DTO;
+package com.BookingService.FiguringOut.model;
 
 import java.util.List;
-import java.util.UUID;;
+import java.util.UUID;
 
 public class ReservationResponse {
 
@@ -64,4 +64,5 @@ public class ReservationResponse {
     public void setAvailableSeats(List<String> availableSeats) {
         this.availableSeats = availableSeats;
     }
+
 }
