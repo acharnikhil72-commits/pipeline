@@ -1,4 +1,6 @@
-package main.java.com.BookingService.FiguringOut.Exception;
+package com.BookingService.FiguringOut.Exception;
+
+import java.util.UUID;
 
 import com.BookingService.FiguringOut.model.ReservationResponse;
 

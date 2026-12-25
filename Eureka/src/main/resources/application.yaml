@@ -1,0 +1,11 @@
+spring:
+  application:
+    name: EurekaServer
+
+server:
+  port: 8761
+
+eureka:
+  client:
+    register-with-eureka: false   # Don't register with itself
+    fetch-registry: false         # It IS the registry   ( central server)    
