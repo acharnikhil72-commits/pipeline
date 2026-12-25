@@ -1,0 +1,32 @@
+spring:
+  application:
+    name: TBS-Gateway
+
+
+  cloud:
+    gateway:
+      server:
+        routes:
+          - id: SearchService
+            uri: http://localhost:8081
+            predicates:
+              - Path=/internal/v1/events/**
+              - Path=/v1/search/**
+  cloud:
+      gateway:
+        server:
+          routes:
+            - id: EventService
+              uri: http://localhost:8080
+              predicates:
+                - Path=/events/** 
+                - Path=/eventServiceFeignClient/**
+  cloud:
+        gateway:
+          server:
+            routes:
+              - id: BookingService
+                uri: http://localhost:8082
+                predicates:
+                  - Path=/booking/** 
+                  

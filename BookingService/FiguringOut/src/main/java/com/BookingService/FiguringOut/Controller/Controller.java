@@ -11,6 +11,7 @@ import com.BookingService.FiguringOut.Service.BookingServuce;
 import com.BookingService.FiguringOut.model.ReservationResponse;
 
 @RestController
+@RequestMapping("/booking")
 public class Controller {
 
     public BookingServuce bookingService;
