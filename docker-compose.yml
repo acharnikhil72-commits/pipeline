@@ -1,5 +1,6 @@
-services:
 
+services:
+ 
   cassandra:
     image: cassandra:5.0
     container_name: cassandra
@@ -27,7 +28,7 @@ services:
       timeout: 10s
       retries: 20
       start_period: 60s
-
+ 
   cassandra-init:
     image: cassandra:5.0
     depends_on:
@@ -41,7 +42,20 @@ services:
       - >-
         CREATE KEYSPACE IF NOT EXISTS cql_pratice WITH replication = {'class':'SimpleStrategy','replication_factor':1};
         CREATE TABLE IF NOT EXISTS cql_pratice.events (id uuid PRIMARY KEY, venue text, artistid text, name text, description text, seats map<text, boolean>, location text, eventdate text) WITH cdc = true;
-
+  mysql:
+    image: mysql:8.4
+    container_name: mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: nikhil
+      MYSQL_DATABASE: USER_for_LIB
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -pnikhil"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+ 
   kafka:
     image: apache/kafka:4.1.2
     container_name: kafka
@@ -68,7 +82,7 @@ services:
       timeout: 10s
       retries: 15
       start_period: 20s
-
+ 
   debezium-cassandra:
     image: ghcr.io/acharnikhil72-commits/ticket-debezium:latest
     container_name: debezium-cassandra
@@ -113,7 +127,7 @@ services:
       - bash
       - -c
       - exec java $$JAVA_OPTS -jar /opt/debezium-connector.jar /config/connector.properties
-
+ 
   elasticsearch:
     image: docker.elastic.co/elasticsearch/elasticsearch:${ELASTIC_VERSION:-9.5.6}
     container_name: elasticsearch
@@ -130,7 +144,7 @@ services:
       interval: 10s
       timeout: 10s
       retries: 20
-
+ 
   es-init:
     image: curlimages/curl:8.10.1
     depends_on:
@@ -164,7 +178,7 @@ services:
             }
           }
         }'
-
+ 
   logstash:
     image: docker.elastic.co/logstash/logstash:${ELASTIC_VERSION:-9.5.6}
     container_name: logstash
@@ -180,7 +194,7 @@ services:
       XPACK_MONITORING_ENABLED: "false"
     volumes:
       - ./logstash/pipeline:/usr/share/logstash/pipeline:ro
-
+ 
   kibana:
     image: docker.elastic.co/kibana/kibana:${ELASTIC_VERSION:-9.5.6}
     container_name: kibana
@@ -191,7 +205,7 @@ services:
       ELASTICSEARCH_HOSTS: http://elasticsearch:9200
     ports:
       - "5601:5601"
-
+ 
   event-service:
     image: ghcr.io/acharnikhil72-commits/ticket-event-service:latest
     container_name: event-service
@@ -208,7 +222,7 @@ services:
     ports:
       - "8080:8080"
     restart: unless-stopped
-
+ 
   search-service:
     image: ghcr.io/acharnikhil72-commits/ticket-search-service:latest
     container_name: search-service
@@ -223,14 +237,14 @@ services:
     ports:
       - "8081:8081"
     restart: unless-stopped
-
+ 
   eureka:
     image: ghcr.io/acharnikhil72-commits/ticket-eureka:latest
     container_name: eureka
     ports:
       - "8761:8761"
     restart: unless-stopped
-
+ 
   gateway:
     image: ghcr.io/acharnikhil72-commits/ticket-gateway:latest
     container_name: gateway
@@ -241,21 +255,28 @@ services:
     ports:
       - "8088:8088"
     restart: unless-stopped
-
+ 
   booking-service:
     image: ghcr.io/acharnikhil72-commits/ticket-booking-service:latest
     container_name: booking-service
     depends_on:
-      - eureka
-      - event-service
+      eureka:
+        condition: service_started
+      event-service:
+        condition: service_started
+      mysql:
+        condition: service_healthy
     environment:
       EUREKA_URL: http://eureka:8761/eureka/
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/USER_for_LIB
     ports:
       - "8082:8082"
     restart: unless-stopped
-
+ 
 volumes:
   cassandra_data:
   kafka_data:
   debezium_data:
   es_data:
+  mysql_data:
+ 
