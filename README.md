@@ -10,6 +10,30 @@ A Spring Boot microservices architecture for browsing movies, managing live even
 
 ---
 
+## 🚀 Run it (only Docker needed, about 8 GB RAM)
+
+```bash
+git clone https://github.com/acharnikhil72-commits/pipeline.git
+cd pipeline
+docker compose up -d
+```
+
+| Service | URL |
+|---|---|
+| Gateway | http://localhost:8088 |
+| Events | http://localhost:8080/events |
+| Search | http://localhost:8081/v1/search |
+| Booking | http://localhost:8082/booking?eventId=ID&requestedSeats=A1 |
+| Eureka | http://localhost:8761 |
+| Kibana | http://localhost:5601 |
+
+To build from source instead of pulling images:
+`docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build`
+
+Details: [CDC pipeline](docs/event-search-cdc.md)
+
+---
+
 ## 🏗️ System Architecture
 
 > 💡 **Interactive Diagram:** Click any box below on GitHub to jump directly to its Java source file in this repository.

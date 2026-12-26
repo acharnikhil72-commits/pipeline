@@ -40,13 +40,7 @@ services:
       - -e
       - >-
         CREATE KEYSPACE IF NOT EXISTS cql_pratice WITH replication = {'class':'SimpleStrategy','replication_factor':1};
-        CREATE TABLE IF NOT EXISTS cql_pratice.events (id uuid PRIMARY KEY, venue text, artistid text, name text, description text, seats list<text>, location text, eventdate text, showtime text, category text, price int, posterurl text, formattag text, postertheme text) WITH cdc = true;
-        ALTER TABLE cql_pratice.events ADD IF NOT EXISTS showtime text;
-        ALTER TABLE cql_pratice.events ADD IF NOT EXISTS category text;
-        ALTER TABLE cql_pratice.events ADD IF NOT EXISTS price int;
-        ALTER TABLE cql_pratice.events ADD IF NOT EXISTS posterurl text;
-        ALTER TABLE cql_pratice.events ADD IF NOT EXISTS formattag text;
-        ALTER TABLE cql_pratice.events ADD IF NOT EXISTS postertheme text;
+        CREATE TABLE IF NOT EXISTS cql_pratice.events (id uuid PRIMARY KEY, venue text, artistid text, name text, description text, seats map<text, boolean>, location text, eventdate text) WITH cdc = true;
 
   kafka:
     image: apache/kafka:4.1.2
@@ -76,7 +70,7 @@ services:
       start_period: 20s
 
   debezium-cassandra:
-    image: eclipse-temurin:17-jre
+    image: ghcr.io/acharnikhil72-commits/ticket-debezium:latest
     container_name: debezium-cassandra
     depends_on:
       cassandra:
@@ -86,7 +80,6 @@ services:
       kafka:
         condition: service_healthy
     environment:
-      DEBEZIUM_VERSION: ${DEBEZIUM_CASSANDRA_VERSION:-3.0.1.Final}
       JAVA_OPTS: >-
         -Dcassandra.storagedir=/var/lib/cassandra
         --add-exports java.base/jdk.internal.misc=ALL-UNNAMED
@@ -118,10 +111,7 @@ services:
     command:
       - bash
       - -c
-      - |
-        JAR=debezium-connector-cassandra-5-$${DEBEZIUM_VERSION}-jar-with-dependencies.jar
-        [ -f $$JAR ] || curl -fSL -o $$JAR https://repo1.maven.org/maven2/io/debezium/debezium-connector-cassandra-5/$${DEBEZIUM_VERSION}/$$JAR
-        exec java $$JAVA_OPTS -jar $$JAR /config/connector.properties
+      - exec java $$JAVA_OPTS -jar /opt/debezium-connector.jar /config/connector.properties
 
   elasticsearch:
     image: docker.elastic.co/elasticsearch/elasticsearch:${ELASTIC_VERSION:-9.5.6}
@@ -210,6 +200,7 @@ services:
       cassandra-init:
         condition: service_completed_successfully
     environment:
+      EUREKA_URL: http://eureka:8761/eureka/
       SPRING_CASSANDRA_CONTACT_POINTS: cassandra:9042
       SPRING_CASSANDRA_LOCAL_DATACENTER: datacenter1
       SPRING_CASSANDRA_KEYSPACE_NAME: cql_pratice
@@ -226,9 +217,40 @@ services:
       es-init:
         condition: service_completed_successfully
     environment:
+      EUREKA_URL: http://eureka:8761/eureka/
       SPRING_ELASTICSEARCH_URIS: http://elasticsearch:9200
     ports:
       - "8081:8081"
+    restart: unless-stopped
+
+  eureka:
+    image: ghcr.io/acharnikhil72-commits/ticket-eureka:latest
+    container_name: eureka
+    ports:
+      - "8761:8761"
+    restart: unless-stopped
+
+  gateway:
+    image: ghcr.io/acharnikhil72-commits/ticket-gateway:latest
+    container_name: gateway
+    depends_on:
+      - eureka
+    environment:
+      EUREKA_URL: http://eureka:8761/eureka/
+    ports:
+      - "8088:8088"
+    restart: unless-stopped
+
+  booking-service:
+    image: ghcr.io/acharnikhil72-commits/ticket-booking-service:latest
+    container_name: booking-service
+    depends_on:
+      - eureka
+      - event-service
+    environment:
+      EUREKA_URL: http://eureka:8761/eureka/
+    ports:
+      - "8082:8082"
     restart: unless-stopped
 
 volumes:
