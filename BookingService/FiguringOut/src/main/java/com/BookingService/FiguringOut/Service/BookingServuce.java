@@ -9,6 +9,7 @@ import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 import com.BookingService.FiguringOut.EventServiceClient;
+import com.BookingService.FiguringOut.Exception.SeatsUnavailableException;
 import com.BookingService.FiguringOut.model.ReservationResponse;
 
 @Service
