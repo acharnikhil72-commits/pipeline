@@ -3,7 +3,6 @@ package com.SearchService.FiguringOut.repository;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.elasticsearch.client.elc.NativeQuery;
 import org.springframework.data.elasticsearch.core.ElasticsearchOperations;
@@ -19,6 +18,7 @@ import co.elastic.clients.elasticsearch._types.SortOptions;
 import co.elastic.clients.elasticsearch._types.SortOrder;
 import co.elastic.clients.elasticsearch._types.query_dsl.BoolQuery;
 import co.elastic.clients.elasticsearch._types.query_dsl.Query;
+import co.elastic.clients.elasticsearch._types.query_dsl.TextQueryType;
 
 @Repository
 public class EventSearchRepository {
@@ -53,6 +53,7 @@ public class EventSearchRepository {
 			boolQuery.must(Query.of(query -> query.multiMatch(multiMatch -> multiMatch
 					.query(searchTerm)
 					.fields("name^3", "description", "venue")
+					.type(TextQueryType.BoolPrefix) // match the start of a word
 					.fuzziness("AUTO")))); // this will help to find the similar words in the search term, if user type
 											// wrong word then it will find the similar word and return the result
 		} else {

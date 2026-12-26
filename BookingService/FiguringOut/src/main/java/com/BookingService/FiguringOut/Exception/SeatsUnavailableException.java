@@ -2,8 +2,6 @@ package com.BookingService.FiguringOut.Exception;
 
 import java.util.UUID;
 
-import com.BookingService.FiguringOut.model.ReservationResponse;
-
 public class SeatsUnavailableException extends RuntimeException {
 
     public SeatsUnavailableException(UUID eventId) {
