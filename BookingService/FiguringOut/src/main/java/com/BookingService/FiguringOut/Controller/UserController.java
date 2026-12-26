@@ -1,31 +1,36 @@
 package com.BookingService.FiguringOut.Controller;
 
-import java.util.Optional;
-
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.BookingService.FiguringOut.Service.UserService;
-import com.BookingService.FiguringOut.UserModel.Model;
+import com.BookingService.FiguringOut.USERDTO.UserRequest;
+import com.BookingService.FiguringOut.USERDTO.UserResponse;
 
 @RestController
 @RequestMapping("/user")
 public class UserController {
 
-    @Autowired
-    public UserService userService;
+    private final UserService userService;
 
-    public Model UserRegister(@RequestBody Model model) {
-        return userService.UserRegister(model);
+    public UserController(UserService userService) {
+        this.userService = userService;
+    }
+
+    @PostMapping
+    public UserResponse register(@RequestBody UserRequest request) {
+        return userService.UserRegister(request);
     }
 
     @GetMapping("/{id}")
-    public Optional<Model> getUser(@PathVariable Long id) {
-        return userService.getUser(id);
+    public UserResponse getUser(@PathVariable Long id) {
+        return userService.getUser(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
     }
-
 }
