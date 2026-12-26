@@ -53,7 +53,7 @@ class EventSearchServiceTest {
 	@Test
 	void indexUsesThePathIdAsTheDocumentId() {
 		EventRequest request = new EventRequest(
-				"Jazz Night", "Live jazz", "The Hall", "Boston", LocalDate.of(2026, 12, 20), "artist-42");
+				"Jazz Night", "Live jazz", "The Hall", "Boston", LocalDate.of(2026, 12, 20), "artist-42", List.of("A1"));
 
 		service.index("event-42", request);
 

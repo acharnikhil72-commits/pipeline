@@ -1,10 +1,17 @@
-# Optional override for developers: build the two service images from source
+# Optional override for developers: build the images from source
 # instead of pulling the published ones.
 #
 #   docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
 services:
+  debezium-cassandra:
+    build: ./debezium
+  eureka:
+    build: ./Eureka
+  gateway:
+    build: "./FiguringOut - gateway/FiguringOut"
   event-service:
     build: ./event-service
-
   search-service:
     build: ./search-service
+  booking-service:
+    build: ./BookingService/FiguringOut
