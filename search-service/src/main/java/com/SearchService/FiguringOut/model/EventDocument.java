@@ -39,6 +39,6 @@ public class EventDocument {
 	private String artistId;
 
 	@Field(type = FieldType.Keyword)
-	private List<String> Seats;
+	private List<String> seats;
 
 }

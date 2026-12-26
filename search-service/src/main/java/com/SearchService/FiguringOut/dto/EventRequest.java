@@ -1,6 +1,7 @@
 package com.SearchService.FiguringOut.dto;
 
 import java.time.LocalDate;
+import java.util.List;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -12,5 +13,7 @@ public record EventRequest(
 		@NotBlank @Size(max = 200) String venue,
 		@NotBlank @Size(max = 100) String location,
 		@NotNull LocalDate eventDate,
-		@NotBlank @Size(max = 100) String artistId) {
+		@NotBlank @Size(max = 100) String artistId,
+		@Size(max = 1000) List<String> seats) {
+
 }

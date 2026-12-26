@@ -58,7 +58,7 @@ public class EventSearchService {
 		try {
 			List<EventDocument> documents = events.stream()
 					.map(event -> toDocument(event.id(), new EventRequest(event.name(), event.description(),
-							event.venue(), event.location(), event.eventDate(), event.artistId())))
+							event.venue(), event.location(), event.eventDate(), event.artistId(), event.seats())))
 					.toList();
 
 			repository.indexAll(documents);
@@ -82,7 +82,7 @@ public class EventSearchService {
 
 	private EventDocument toDocument(String id, EventRequest request) {
 		return new EventDocument(id, request.name(), request.description(), request.venue(),
-				request.location(), request.eventDate(), request.artistId());
+				request.location(), request.eventDate(), request.artistId(), request.seats());
 	}
 
 }
