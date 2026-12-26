@@ -106,6 +106,7 @@ services:
     volumes:
       - cassandra_data:/var/lib/cassandra
       - ./debezium/connector.properties:/config/connector.properties:ro
+      - ./debezium/driver.conf:/config/driver.conf:ro
       - debezium_data:/debezium
     working_dir: /debezium
     command:
