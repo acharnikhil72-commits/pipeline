@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import com.BookingService.FiguringOut.model.ReservationResponse;
 
-@FeignClient(name = "inventory-service", url = "http://localhost:8081/eventServiceFeignClient")
+@FeignClient(name = "EventService", url = "/eventServiceFeignClient")
 public interface EventServiceClient {
 
     @PutMapping("/{id}")

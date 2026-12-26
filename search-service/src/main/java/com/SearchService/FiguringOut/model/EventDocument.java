@@ -1,6 +1,7 @@
 package com.SearchService.FiguringOut.model;
 
 import java.time.LocalDate;
+import java.util.List;
 
 import org.springframework.data.elasticsearch.annotations.Document;
 import org.springframework.data.elasticsearch.annotations.Field;
@@ -36,5 +37,8 @@ public class EventDocument {
 
 	@Field(type = FieldType.Keyword)
 	private String artistId;
+
+	@Field(type = FieldType.Keyword)
+	private List<String> Seats;
 
 }

@@ -8,7 +8,7 @@ spring:
       server:
         routes:
           - id: SearchService
-            uri: http://localhost:8081
+            uri: lb://SearchService
             predicates:
               - Path=/internal/v1/events/**
               - Path=/v1/search/**
@@ -17,7 +17,7 @@ spring:
         server:
           routes:
             - id: EventService
-              uri: http://localhost:8080
+              uri: lb://EventService
               predicates:
                 - Path=/events/** 
                 - Path=/eventServiceFeignClient/**
@@ -26,7 +26,7 @@ spring:
           server:
             routes:
               - id: BookingService
-                uri: http://localhost:8082
+                uri: lb://BookingService
                 predicates:
                   - Path=/booking/** 
                   
