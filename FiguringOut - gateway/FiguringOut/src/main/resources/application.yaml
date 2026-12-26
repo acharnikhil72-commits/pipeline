@@ -18,6 +18,7 @@ spring:
               uri: lb://BookingService
               predicates:
                 - Path=/booking/**
+                - path=/user/**
 
 server:
   port: 8088
